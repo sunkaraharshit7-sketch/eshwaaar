@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Mobility Hub — SDG 13 Sustainable Commute Demo</title>
+  <style>
+    :root {
+      --navy: #0B1230;
+      --royal: #1F4FBF;
+      --royal-dark: #163B94;
+      --light-blue: #E6ECF8;
+      --light-blue-2: #F2F5FC;
+      --green: #2E7D32;
+      --green-bg: #E8F5E9;
+      --white: #FFFFFF;
+      --text: #141B34;
+      --muted: #525E7A;
+      --border: #C9D5EE;
+      --shadow-lg: 0 24px 60px rgba(11, 18, 48, 0.35);
+      --shadow-sm: 0 4px 14px rgba(11, 18, 48, 0.08);
+      --font-heading: Cambria, Georgia, "Times New Roman", serif;
+      --font-body: Calibri, Arial, Helvetica, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--text);
+      background: linear-gradient(135deg, #0B1230 0%, #14245C 55%, #1F4FBF 100%);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    /* Layout Shell: Mobile-first, Desktop Split */
+    .stage {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+    }
+
+    /* Desktop Side Panel (hidden or compact on mobile, visible beside phone on desktop) */
+    .explainer-panel {
+      display: none;
+    }
+
+    /* Phone Frame */
+    .phone-frame {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phone-notch {
+      display: none;
+    }
+
+    /* App Top Header */
+    .app-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 14px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--royal);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-title {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #B8C8EC;
+      letter-spacing: 0.3px;
+    }
+
+    .sdg-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #E6ECF8;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Main Scrollable Content */
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 88px;
+      background: #F7F9FD;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Typography & Pitch-Deck Elements */
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      color: var(--navy);
+    }
+
+    .screen-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--royal);
+      margin-bottom: 6px;
+    }
+
+    .num-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--royal);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .num-circle.navy {
+      background: var(--navy);
+    }
+
+    .num-circle.green {
+      background: var(--green);
+    }
+
+    .screen-title {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .screen-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--light-blue);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card.white {
+      background: var(--white);
+    }
+
+    .card.navy {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .card.navy h2, .card.navy h3 {
+      color: var(--white);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      line-height: 1;
+    }
+
+    .badge-verified {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(46, 125, 50, 0.3);
+    }
+
+    .badge-confirmed {
+      background: var(--green);
+      color: var(--white);
+    }
+
+    .badge-royal {
+      background: rgba(31, 79, 191, 0.12);
+      color: var(--royal);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--royal);
+      color: var(--white);
+      box-shadow: 0 6px 16px rgba(31, 79, 191, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--royal-dark);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: var(--white);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--royal);
+      border: 1.5px solid var(--royal);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      border-radius: 10px;
+      width: auto;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--royal);
+      box-shadow: 0 0 0 3px rgba(31, 79, 191, 0.15);
+    }
+
+    /* Travel Days Checkboxes */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .day-chip input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .day-chip span {
+      display: block;
+      text-align: center;
+      padding: 8px 2px;
+      border-radius: 10px;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-chip input:checked + span {
+      background: var(--royal);
+      border-color: var(--royal);
+      color: var(--white);
+    }
+
+    /* Mode Selector Radio Pills */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mode-option span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-option input:checked + span {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+    }
+
+    /* Home Action Buttons */
+    .commute-choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .commute-choice-btn:hover {
+      border-color: var(--royal);
+      background: var(--light-blue-2);
+      transform: translateY(-1px);
+    }
+
+    .choice-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: var(--light-blue);
+      color: var(--royal);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-title {
+      font-family: var(--font-heading);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+
+    .choice-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .choice-arrow {
+      margin-left: auto;
+      color: var(--royal);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    /* Profile Summary Strip */
+    .profile-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* Match / Route Cards */
+    .match-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .match-card.is-confirmed {
+      border-color: var(--green);
+      background: #F4FBF4;
+    }
+
+    .match-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .match-person {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .match-name {
+      font-family: var(--font-heading);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .match-dept {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .match-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      background: var(--light-blue-2);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin: 8px 0 11px;
+      font-size: 0.8rem;
+    }
+
+    .match-details div strong {
+      color: var(--navy);
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .match-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .co2-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    /* Sub-tabs inside Matches/Commute screen */
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--light-blue);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .filter-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .filter-tab.active {
+      background: var(--royal);
+      color: var(--white);
+    }
+
+    /* Bottom Tab Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px 8px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--royal);
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .notice-banner {
+      background: var(--green-bg);
+      border: 1px solid rgba(46, 125, 50, 0.35);
+      color: var(--green);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Desktop View: Centered Phone Frame + Side Explainer Panel */
+    @media (min-width: 960px) {
+      .stage {
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 36px;
+        padding: 28px 32px;
+      }
+
+      .phone-frame {
+        width: 390px;
+        height: 790px;
+        min-height: 790px;
+        border-radius: 38px;
+        border: 10px solid #070C20;
+        box-shadow: var(--shadow-lg);
+        flex-shrink: 0;
+      }
+
+      .phone-notch {
+        display: block;
+        width: 130px;
+        height: 18px;
+        background: #070C20;
+        border-radius: 0 0 14px 14px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 5;
+      }
+
+      .app-header {
+        padding-top: 10px;
+      }
+
+      .bottom-nav {
+        position: absolute;
+      }
+
+      .explainer-panel {
+        display: flex;
+        flex-direction: column;
+        width: 440px;
+        max-height: 790px;
+        background: rgba(255, 255, 255, 0.97);
+        border-radius: 24px;
+        padding: 26px 26px 22px;
+        box-shadow: var(--shadow-lg);
+        overflow-y: auto;
+      }
+
+      .explainer-header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+      }
+
+      .explainer-tag {
+        display: inline-block;
+        background: var(--light-blue);
+        color: var(--royal);
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+      }
+
+      .explainer-header h1 {
+        font-size: 1.55rem;
+        margin-bottom: 6px;
+      }
+
+      .explainer-header p {
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+
+      .step-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .step-item {
+        display: flex;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 14px;
+        background: var(--light-blue-2);
+        border: 1.5px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .step-item.active {
+        background: var(--light-blue);
+        border-color: var(--royal);
+      }
+
+      .step-item h3 {
+        font-size: 1rem;
+        margin-bottom: 2px;
+      }
+
+      .step-item p {
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+
+      .pitch-footer {
+        margin-top: auto;
+        background: var(--navy);
+        color: var(--white);
+        border-radius: 14px;
+        padding: 13px 15px;
+        font-size: 0.82rem;
+      }
+
+      .pitch-footer strong {
+        color: #93B4FF;
+        display: block;
+        margin-bottom: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <!-- Phone App Frame -->
+    <div class="phone-frame" role="application" aria-label="Campus Mobility Hub Mobile Demo">
+      <div class="phone-notch" aria-hidden="true"></div>
+
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 7v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V7l-8-5z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Campus Mobility Hub</div>
+            <div class="brand-sub">Opt-In Student Commute Portal</div>
+          </div>
+        </div>
+        <span class="sdg-pill">SDG 13</span>
+      </header>
+
+      <main class="app-content">
+        <!-- SCREEN 1: SIGN IN & SETUP -->
+        <section id="screen-signin" class="screen active" aria-labelledby="title-signin">
+          <div class="screen-kicker">
+            <span class="num-circle">1</span>
+            College-Verified Access
+          </div>
+          <h2 id="title-signin" class="screen-title">Sign in &amp; Commute Setup</h2>
+          <p class="screen-desc">
+            Verify your student status to coordinate lower-emission rides, campus buses, and walk/cycle groups.
+          </p>
+
+          <!-- Simulated College SSO Card -->
+          <div id="sso-card" class="card navy">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <h3 style="font-size:1.05rem;">Student Identity Check</h3>
+              <span id="sso-status-badge" class="badge badge-royal" style="background:rgba(255,255,255,0.16); color:#fff;">Not signed in</span>
+            </div>
+            <p id="sso-help-text" style="font-size:0.84rem; color:#CBD7F4; margin-bottom:12px;">
+              Only verified students and staff can join. No open public ride-hailing.
+            </p>
+            <button id="btn-college-signin" type="button" class="btn btn-primary">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="4" width="18" height="16" rx="3"/>
+                <circle cx="9" cy="11" r="2.5"/>
+                <path d="M14 10h4M14 14h3M6.5 16.5c.8-1.5 4.2-1.5 5 0"/>
+              </svg>
+              Sign in with college ID
+            </button>
+          </div>
+
+          <!-- Setup Form (Revealed after simulated sign-in) -->
+          <form id="setup-form" class="card hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h3 style="font-size:1.05rem;">Your Commute Profile</h3>
+              <span class="badge badge-verified">✓ ID Verified</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-area">Home area</label>
+              <select id="input-area" class="form-control">
+                <option value="Area A">Area A — North Campus Corridor</option>
+                <option value="Area B">Area B — East Transit District</option>
+                <option value="Area C">Area C — South Residential Zone</option>
+                <option value="Area D">Area D — West Lake &amp; Station</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-pickup">Safe pickup point (approved points only)</label>
+              <select id="input-pickup" class="form-control"></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="input-time">Class start time</label>
+              <select id="input-time" class="form-control">
+                <option value="08:00 AM">08:00 AM</option>
+                <option value="09:00 AM" selected>09:00 AM</option>
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Travel days (Mon–Sat)</span>
+              <div class="days-grid">
+                <label class="day-chip"><input type="checkbox" name="days" value="Mon" checked /><span>Mon</span></label>
+                <label class="day-chip"><input type="checkbox" name="days" value="Tue" checked /><span>Tue</span></label>
+                <label class="day-chip"><input type="checkbox" name="days" value="Wed" checked /><span>Wed</span></label>
+                <label class="day-chip"><input type="checkbox" name="days" value="Thu" checked /><span>Thu</span></label>
+                <label class="day-chip"><input type="checkbox" name="days" value="Fri" checked /><span>Fri</span></label>
+                <label class="day-chip"><input type="checkbox" name="days" value="Sat" /><span>Sat</span></label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">Mode I can offer or need</span>
+              <div class="mode-grid">
+                <label class="mode-option"><input type="radio" name="mode" value="Driver with seats" /><span>Driver with seats</span></label>
+                <label class="mode-option"><input type="radio" name="mode" value="Rider" checked /><span>Rider</span></label>
+                <label class="mode-option"><input type="radio" name="mode" value="Bus user" /><span>Bus user</span></label>
+                <label class="mode-option"><input type="radio" name="mode" value="Walk-cycle" /><span>Walk-cycle</span></label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save &amp; Go to Home</button>
+          </form>
+        </section>
+
+        <!-- SCREEN 2: HOME -->
+        <section id="screen-home" class="screen" aria-labelledby="title-home">
+          <div class="screen-kicker">
+            <span class="num-circle">2</span>
+            Daily Commute Hub
+          </div>
+          <h2 id="title-home" class="screen-title">Good morning!</h2>
+          <p class="screen-desc">Choose your commute</p>
+
+          <!-- Active Profile Summary Card -->
+          <div class="card navy" style="padding:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:0.76rem; color:#B8C8EC;">Signed in as</div>
+                <div id="home-student-name" style="font-family:var(--font-heading); font-size:1.02rem; font-weight:700;">Aarav Mehta (ID #24-CS-089)</div>
+              </div>
+              <span class="badge badge-verified">✓ Verified</span>
+            </div>
+            <div id="home-profile-pills" class="profile-strip"></div>
+          </div>
+
+          <!-- Three Large Action Buttons -->
+          <button type="button" class="commute-choice-btn" data-go-matches="carpool">
+            <div class="choice-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 17h14v-5l-2-5H7L5 12v5z"/>
+                <circle cx="7.5" cy="17" r="1.5"/>
+                <circle cx="16.5" cy="17" r="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <div class="choice-title">Find a carpool</div>
+              <div class="choice-sub">Match with verified students near your pickup point</div>
+            </div>
+            <span class="choice-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="commute-choice-btn" data-go-matches="bus">
+            <div class="choice-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="14" rx="3"/>
+                <path d="M4 11h16M8 18v2M16 18v2"/>
+                <circle cx="8" cy="14.5" r="1"/>
+                <circle cx="16" cy="14.5" r="1"/>
+              </svg>
+            </div>
+            <div>
+              <div class="choice-title">College bus routes</div>
+              <div class="choice-sub">Existing college shuttles &amp; feeder transit times</div>
+            </div>
+            <span class="choice-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" class="commute-choice-btn" data-go-matches="walkcycle">
+            <div class="choice-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6.5" cy="16.5" r="3"/>
+                <circle cx="17.5" cy="16.5" r="3"/>
+                <path d="M6.5 16.5l4-7h4l3 7M10.5 9.5l-2-3h3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="choice-title">Walk / cycle group</div>
+              <div class="choice-sub">Zero-emission student buddy groups to campus</div>
+            </div>
+            <span class="choice-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <!-- SDG 13 Impact Card -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="color:var(--navy); font-size:0.9rem;">SDG 13 Campus Impact (Sample)</strong>
+              <span class="badge badge-verified">Climate Action</span>
+            </div>
+            <p id="impact-summary-text" style="font-size:0.83rem; color:var(--muted);">
+              Coordinating shared rides and transit cuts solo car trips during peak 8–11 AM class arrivals.
+            </p>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: MATCHES & COMMUTE OPTIONS -->
+        <section id="screen-matches" class="screen" aria-labelledby="title-matches">
+          <div class="screen-kicker">
+            <span class="num-circle">3</span>
+            Verified Coordination
+          </div>
+          <h2 id="title-matches" class="screen-title">Nearby verified matches</h2>
+          <p id="matches-subtitle" class="screen-desc">
+            Showing college-verified options aligned with your area and class time.
+          </p>
+
+          <div id="confirmation-banner" class="notice-banner hidden">
+            <span>✓</span>
+            <span id="confirmation-text">Commute confirmed!</span>
+          </div>
+
+          <div class="filter-tabs" role="tablist" aria-label="Commute mode filter">
+            <button type="button" class="filter-tab active" data-tab="carpool">Carpool</button>
+            <button type="button" class="filter-tab" data-tab="bus">Bus Routes</button>
+            <button type="button" class="filter-tab" data-tab="walkcycle">Walk / Cycle</button>
+          </div>
+
+          <div id="matches-list"></div>
+        </section>
+
+        <!-- SCREEN 4: MY TRIP / CONFIRMED PLAN -->
+        <section id="screen-plan" class="screen" aria-labelledby="title-plan">
+          <div class="screen-kicker">
+            <span class="num-circle green">4</span>
+            Confirmed Commute
+          </div>
+          <h2 id="title-plan" class="screen-title">Your Commute Plan</h2>
+          <p class="screen-desc">
+            Review your active match, safe pickup point, and estimated emission savings.
+          </p>
+
+          <div id="plan-container"></div>
+        </section>
+      </main>
+
+      <!-- Bottom Tab Bar -->
+      <nav class="bottom-nav" aria-label="Primary app navigation">
+        <button type="button" class="nav-btn active" data-screen="signin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c1.5-4 14.5-4 16 0"/>
+          </svg>
+          <span>Sign In</span>
+        </button>
+        <button type="button" class="nav-btn" data-screen="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+          </svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" data-screen="matches">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Matches</span>
+        </button>
+        <button type="button" class="nav-btn" data-screen="plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>My Plan</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Desktop Side Explainer Panel -->
+    <aside class="explainer-panel" aria-label="Pitch deck walkthrough">
+      <div class="explainer-header">
+        <span class="explainer-tag">SDG 13 • Climate Action Demo</span>
+        <h1>Campus Mobility Hub</h1>
+        <p>
+          An opt-in sustainable travel portal for college students that complements existing campus buses — not an open public ride-hailing app.
+        </p>
+      </div>
+
+      <div class="step-list">
+        <div class="step-item active" data-step-screen="signin">
+          <span class="num-circle">1</span>
+          <div>
+            <h3>Sign In &amp; Safe Setup</h3>
+            <p>Simulated college ID check ensures closed campus trust. Students pick Area A–D, an approved pickup point, class start time, days, and travel mode.</p>
+          </div>
+        </div>
+
+        <div class="step-item" data-step-screen="home">
+          <span class="num-circle">2</span>
+          <div>
+            <h3>Choose Your Commute</h3>
+            <p>Clean morning hub with three clear, low-emission paths: verified carpool, existing college bus routes, or walk/cycle groups.</p>
+          </div>
+        </div>
+
+        <div class="step-item" data-step-screen="matches">
+          <span class="num-circle">3</span>
+          <div>
+            <h3>Nearby Verified Matches</h3>
+            <p>Browse college-verified student drivers, shuttle schedules, and buddy groups filtered to your area and arrival time, with CO₂ savings shown.</p>
+          </div>
+        </div>
+
+        <div class="step-item" data-step-screen="plan">
+          <span class="num-circle green">4</span>
+          <div>
+            <h3>Confirmed Commute Plan</h3>
+            <p>Lock in a match or route with a green verified/confirmed badge and view your weekly emission reduction impact.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitch-footer">
+        <strong>Class Project Demo Note</strong>
+        All profiles, routes, and CO₂ figures are sample data stored in memory only (no backend, no localStorage).
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    // In-memory application state only (no localStorage or backend)
+    const appState = {
+      signedIn: false,
+      studentName: "Aarav Mehta",
+      studentId: "24-CS-089",
+      area: "Area A",
+      pickupPoint: "North Gate Library Plaza",
+      classTime: "09:00 AM",
+      days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+      mode: "Rider",
+      activeScreen: "signin",
+      activeMatchTab: "carpool",
+      confirmedId: null
+    };
+
+    const APPROVED_PICKUPS = {
+      "Area A": ["North Gate Library Plaza", "Area A Metro Exit 2", "Oakwood Student Commons"],
+      "Area B": ["East Transit Hub Bay 3", "Science Park Bus Shelter", "Area B Community Center"],
+      "Area C": ["South Dormitory Courtyard", "Greenfield Market Corner", "Area C Sports Complex"],
+      "Area D": ["West Lake Junction", "Central Rail Footbridge", "Area D Civic Plaza"]
+    };
+
+    const SAMPLE_CARPOOLS = [
+      {
+        id: "cp-1",
+        name: "Maya Nair",
+        dept: "B.Tech Civil • Year 3",
+        area: "Area A",
+        pickup: "North Gate Library Plaza",
+        depart: "08:25 AM",
+        arrival: "09:00 AM",
+        seats: 2,
+        co2: "1.8 kg CO₂ saved"
+      },
+      {
+        id: "cp-2",
+        name: "Rohan Kapoor",
+        dept: "MBA • Year 2",
+        area: "Area B",
+        pickup: "East Transit Hub Bay 3",
+        depart: "08:20 AM",
+        arrival: "09:00 AM",
+        seats: 3,
+        co2: "2.1 kg CO₂ saved"
+      },
+      {
+        id: "cp-3",
+        name: "Elena Verma",
+        dept: "B.Sc Physics • Year 4",
+        area: "Area C",
+        pickup: "South Dormitory Courtyard",
+        depart: "08:30 AM",
+        arrival: "09:00 AM",
+        seats: 1,
+        co2: "1.5 kg CO₂ saved"
+      },
+      {
+        id: "cp-4",
+        name: "Kabir Sen",
+        dept: "B.Des • Year 2",
+        area: "Area D",
+        pickup: "West Lake Junction",
+        depart: "08:15 AM",
+        arrival: "09:00 AM",
+        seats: 2,
+        co2: "2.3 kg CO₂ saved"
+      }
+    ];
+
+    const SAMPLE_BUS_ROUTES = [
+      {
+        id: "bus-1",
+        name: "College Shuttle Express C-1",
+        dept: "Official Campus Fleet • Electric",
+        area: "Area A",
+        pickup: "North Gate Library Plaza",
+        depart: "08:15 AM",
+        arrival: "08:50 AM",
+        seats: "14 seats avg",
+        co2: "2.6 kg CO₂ saved"
+      },
+      {
+        id: "bus-2",
+        name: "Metro Feeder + Campus Loop B-4",
+        dept: "Public Transit + College Link",
+        area: "Area B",
+        pickup: "East Transit Hub Bay 3",
+        depart: "08:10 AM",
+        arrival: "08:52 AM",
+        seats: "22 seats avg",
+        co2: "2.8 kg CO₂ saved"
+      },
+      {
+        id: "bus-3",
+        name: "South Ring Shuttle S-2",
+        dept: "Official Campus Fleet",
+        area: "Area C",
+        pickup: "South Dormitory Courtyard",
+        depart: "08:20 AM",
+        arrival: "08:55 AM",
+        seats: "11 seats avg",
+        co2: "2.4 kg CO₂ saved"
+      },
+      {
+        id: "bus-4",
+        name: "West Lake Express W-3",
+        dept: "Official Campus Fleet",
+        area: "Area D",
+        pickup: "West Lake Junction",
+        depart: "08:05 AM",
+        arrival: "08:50 AM",
+        seats: "18 seats avg",
+        co2: "2.9 kg CO₂ saved"
+      }
+    ];
+
+    const SAMPLE_WALK_CYCLE = [
+      {
+        id: "wc-1",
+        name: "North Corridor Cycle Train",
+        dept: "Led by Priya S. (Environmental Club)",
+        area: "Area A",
+        pickup: "North Gate Library Plaza",
+        depart: "08:30 AM",
+        arrival: "08:52 AM",
+        seats: "6 riders joined",
+        co2: "3.1 kg CO₂ saved"
+      },
+      {
+        id: "wc-2",
+        name: "East Greenwalk Buddy Group",
+        dept: "Led by Dev Patel (Architecture)",
+        area: "Area B",
+        pickup: "Science Park Bus Shelter",
+        depart: "08:25 AM",
+        arrival: "08:55 AM",
+        seats: "4 walkers joined",
+        co2: "3.1 kg CO₂ saved"
+      },
+      {
+        id: "wc-3",
+        name: "South Campus Bike Pool",
+        dept: "Led by Ananya R. (Sustainability Cell)",
+        area: "Area C",
+        pickup: "Area C Sports Complex",
+        depart: "08:35 AM",
+        arrival: "08:55 AM",
+        seats: "5 riders joined",
+        co2: "3.1 kg CO₂ saved"
+      },
+      {
+        id: "wc-4",
+        name: "Lakeside Trail Cycle Group",
+        dept: "Led by Samarth K. (Cycling Society)",
+        area: "Area D",
+        pickup: "West Lake Junction",
+        depart: "08:20 AM",
+        arrival: "08:52 AM",
+        seats: "7 riders joined",
+        co2: "3.1 kg CO₂ saved"
+      }
+    ];
+
+    // DOM references
+    const screens = {
+      signin: document.getElementById("screen-signin"),
+      home: document.getElementById("screen-home"),
+      matches: document.getElementById("screen-matches"),
+      plan: document.getElementById("screen-plan")
+    };
+
+    const btnCollegeSignin = document.getElementById("btn-college-signin");
+    const setupForm = document.getElementById("setup-form");
+    const inputArea = document.getElementById("input-area");
+    const inputPickup = document.getElementById("input-pickup");
+    const inputTime = document.getElementById("input-time");
+    const ssoStatusBadge = document.getElementById("sso-status-badge");
+    const ssoHelpText = document.getElementById("sso-help-text");
+
+    function populatePickups(area) {
+      const points = APPROVED_PICKUPS[area] || [];
+      inputPickup.innerHTML = "";
+      points.forEach((pt) => {
+        const opt = document.createElement("option");
+        opt.value = pt;
+        opt.textContent = pt;
+        inputPickup.appendChild(opt);
+      });
+      if (points.includes(appState.pickupPoint)) {
+        inputPickup.value = appState.pickupPoint;
+      } else if (points.length > 0) {
+        appState.pickupPoint = points[0];
+      }
+    }
+
+    function showScreen(screenName) {
+      // If not signed in yet, keep user on signin unless they click nav after signing in
+      if (!appState.signedIn && screenName !== "signin") {
+        performSimulatedSignin();
+      }
+
+      appState.activeScreen = screenName;
+      Object.keys(screens).forEach((key) => {
+        screens[key].classList.toggle("active", key === screenName);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.screen === screenName);
+      });
+
+      document.querySelectorAll(".step-item").forEach((item) => {
+        item.classList.toggle("active", item.dataset.stepScreen === screenName);
+      });
+
+      if (screenName === "home") renderHome();
+      if (screenName === "matches") renderMatches();
+      if (screenName === "plan") renderPlan();
+    }
+
+    function performSimulatedSignin() {
+      appState.signedIn = true;
+      ssoStatusBadge.textContent = "✓ Verified";
+      ssoStatusBadge.className = "badge badge-verified";
+      ssoHelpText.textContent = `Signed in as ${appState.studentName} (ID #${appState.studentId}).`;
+      btnCollegeSignin.textContent = "✓ College ID Verified";
+      btnCollegeSignin.className = "btn btn-green";
+      setupForm.classList.remove("hidden");
+    }
+
+    function syncFormToState() {
+      appState.area = inputArea.value;
+      appState.pickupPoint = inputPickup.value;
+      appState.classTime = inputTime.value;
+      const checkedDays = Array.from(document.querySelectorAll('input[name="days"]:checked')).map((el) => el.value);
+      appState.days = checkedDays.length ? checkedDays : ["Mon"];
+      const checkedMode = document.querySelector('input[name="mode"]:checked');
+      if (checkedMode) appState.mode = checkedMode.value;
+    }
+
+    function renderHome() {
+      const pills = document.getElementById("home-profile-pills");
+      pills.innerHTML = `
+        <span class="meta-pill">${appState.area}</span>
+        <span class="meta-pill">${appState.pickupPoint}</span>
+        <span class="meta-pill">${appState.classTime}</span>
+        <span class="meta-pill">${appState.mode}</span>
+        <span class="meta-pill">${appState.days.join(", ")}</span>
+      `;
+    }
+
+    function getDatasetForTab(tab) {
+      if (tab === "bus") return SAMPLE_BUS_ROUTES;
+      if (tab === "walkcycle") return SAMPLE_WALK_CYCLE;
+      return SAMPLE_CARPOOLS;
+    }
+
+    function getAllOptions() {
+      return [...SAMPLE_CARPOOLS, ...SAMPLE_BUS_ROUTES, ...SAMPLE_WALK_CYCLE];
+    }
+
+    function renderMatches() {
+      document.querySelectorAll(".filter-tab").forEach((tabBtn) => {
+        tabBtn.classList.toggle("active", tabBtn.dataset.tab === appState.activeMatchTab);
+      });
+
+      const list = document.getElementById("matches-list");
+      const items = getDatasetForTab(appState.activeMatchTab);
+
+      // Sort so user's selected area appears first
+      const sorted = [...items].sort((a, b) => {
+        if (a.area === appState.area && b.area !== appState.area) return -1;
+        if (a.area !== appState.area && b.area === appState.area) return 1;
+        return 0;
+      });
+
+      const banner = document.getElementById("confirmation-banner");
+      const bannerText = document.getElementById("confirmation-text");
+      const confirmedItem = getAllOptions().find((x) => x.id === appState.confirmedId);
+      if (confirmedItem) {
+        banner.classList.remove("hidden");
+        bannerText.textContent = `Confirmed: ${confirmedItem.name} (${confirmedItem.depart})`;
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      list.innerHTML = sorted.map((item, idx) => {
+        const isConfirmed = appState.confirmedId === item.id;
+        const isAreaMatch = item.area === appState.area;
+        const actionLabel = appState.activeMatchTab === "carpool"
+          ? (isConfirmed ? "Confirmed ✓" : "Confirm Carpool")
+          : appState.activeMatchTab === "bus"
+            ? (isConfirmed ? "Selected ✓" : "Select Route")
+            : (isConfirmed ? "Joined ✓" : "Join Group");
+
+        return `
+          <article class="match-card ${isConfirmed ? "is-confirmed" : ""}">
+            <div class="match-top">
+              <div class="match-person">
+                <span class="num-circle ${isConfirmed ? "green" : ""}">${idx + 1}</span>
+                <div>
+                  <div class="match-name">${item.name}</div>
+                  <div class="match-dept">${item.dept}</div>
+                </div>
+              </div>
+              <span class="badge ${isConfirmed ? "badge-confirmed" : "badge-verified"}">
+                ${isConfirmed ? "✓ Confirmed" : "✓ Verified"}
+              </span>
+            </div>
+
+            <div class="match-details">
+              <div>
+                <strong>Area ${isAreaMatch ? "• Your Area" : ""}</strong>
+                ${item.area}
+              </div>
+              <div>
+                <strong>Safe Pickup</strong>
+                ${item.pickup}
+              </div>
+              <div>
+                <strong>Depart → Class</strong>
+                ${item.depart} → ${appState.classTime}
+              </div>
+              <div>
+                <strong>Availability</strong>
+                ${typeof item.seats === "number" ? `${item.seats} seats open` : item.seats}
+              </div>
+            </div>
+
+            <div class="match-actions">
+              <span class="co2-tag">🌱 ${item.co2}</span>
+              <button
+                type="button"
+                class="btn btn-sm ${isConfirmed ? "btn-green" : "btn-primary"}"
+                data-confirm-id="${item.id}"
+              >
+                ${actionLabel}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderPlan() {
+      const container = document.getElementById("plan-container");
+      const confirmedItem = getAllOptions().find((x) => x.id === appState.confirmedId);
+
+      if (!confirmedItem) {
+        container.innerHTML = `
+          <div class="card">
+            <h3 style="margin-bottom:6px;">No commute selected yet</h3>
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+              Pick a verified carpool, college bus route, or walk/cycle group from Matches to lock in your plan.
+            </p>
+            <button type="button" class="btn btn-primary" id="btn-go-find-match">Browse Verified Matches</button>
+          </div>
+        `;
+        document.getElementById("btn-go-find-match").addEventListener("click", () => showScreen("matches"));
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="card" style="border-color:var(--green); background:#F4FBF4;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="badge badge-confirmed">✓ Confirmed Commute</span>
+            <span class="co2-tag">🌱 ${confirmedItem.co2} / trip</span>
+          </div>
+          <h3 style="font-size:1.15rem; margin-bottom:4px;">${confirmedItem.name}</h3>
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">${confirmedItem.dept}</p>
+
+          <div class="match-details" style="background:#FFFFFF; border:1px solid #D5E8D6;">
+            <div><strong>Pickup Point</strong>${confirmedItem.pickup}</div>
+            <div><strong>Home Area</strong>${confirmedItem.area}</div>
+            <div><strong>Departure</strong>${confirmedItem.depart}</div>
+            <div><strong>Class Start</strong>${appState.classTime}</div>
+            <div><strong>Travel Days</strong>${appState.days.join(", ")}</div>
+            <div><strong>Your Mode</strong>${appState.mode}</div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-change-match">Change Option</button>
+            <button type="button" class="btn btn-navy btn-sm" id="btn-clear-match">Cancel</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-change-match").addEventListener("click", () => showScreen("matches"));
+      document.getElementById("btn-clear-match").addEventListener("click", () => {
+        appState.confirmedId = null;
+        renderPlan();
+      });
+    }
+
+    // Event Listeners
+    btnCollegeSignin.addEventListener("click", performSimulatedSignin);
+
+    inputArea.addEventListener("change", () => {
+      populatePickups(inputArea.value);
+    });
+
+    setupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      syncFormToState();
+      if (appState.mode === "Bus user") appState.activeMatchTab = "bus";
+      else if (appState.mode === "Walk-cycle") appState.activeMatchTab = "walkcycle";
+      else appState.activeMatchTab = "carpool";
+      showScreen("home");
+    });
+
+    document.querySelectorAll("[data-go-matches]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        appState.activeMatchTab = btn.dataset.goMatches;
+        showScreen("matches");
+      });
+    });
+
+    document.querySelectorAll(".filter-tab").forEach((tabBtn) => {
+      tabBtn.addEventListener("click", () => {
+        appState.activeMatchTab = tabBtn.dataset.tab;
+        renderMatches();
+      });
+    });
+
+    document.getElementById("matches-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-confirm-id]");
+      if (!btn) return;
+      const id = btn.dataset.confirmId;
+      appState.confirmedId = appState.confirmedId === id ? null : id;
+      renderMatches();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (setupForm && !setupForm.classList.contains("hidden")) {
+          syncFormToState();
+        }
+        showScreen(btn.dataset.screen);
+      });
+    });
+
+    document.querySelectorAll(".step-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        if (setupForm && !setupForm.classList.contains("hidden")) {
+          syncFormToState();
+        }
+        showScreen(item.dataset.stepScreen);
+      });
+    });
+
+    // Initial setup
+    populatePickups(appState.area);
+  </script>
+</body>
+</html>
